@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Tic-Tac-Toe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial, sans-serif; text-align: center; background:#f4f6f8; }
+.instructions { max-width:700px; margin:auto; background:#fff; padding:10px; border-radius:8px; }
+.main { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; width:360px; margin:20px auto; }
+.board { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:black; }
+.cell {
+  width:40px; height:40px; background:white;
+  font-size:20px; font-weight:bold; cursor:pointer;
+  line-height:40px;
+}
+.cell.disabled { background:#ddd; pointer-events:none; }
+.active { outline:3px solid #2196f3; }
+.status { font-size:16px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<h1>Ultimate Tic-Tac-Toe</h1>
+
+<div class="instructions">
+<b>How to Play</b>
+<ol>
+<li>Player X goes first.</li>
+<li>Your move tells your opponent which board to play in.</li>
+<li>Win a small board by getting 3 in a row.</li>
+<li>Win the game by winning 3 small boards in a row.</li>
+<li>If sent to a full board, you may play anywhere.</li>
+</ol>
+</div>
+
+<div id="game" class="main"></div>
+<div id="status" class="status">Player X’s turn</div>
+
+<script>
+const game = document.getElementById("game");
+const status = document.getElementById("status");
+let player="X", active=-1;
+const boards=[...Array(9)].map(()=>Array(9).fill(""));
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function win(c){return wins.some(w=>w.every(i=>c[i]&&c[i]==c[w[0]]));}
+
+function draw(){
+  game.innerHTML="";
+  for(let b=0;b<9;b++){
+    let bd=document.createElement("div");
+    bd.className="board"+((active==-1||active==b)?" active":"");
+    for(let c=0;c<9;c++){
+      let cell=document.createElement("div");
+      cell.className="cell";
+      cell.textContent=boards[b][c];
+      if(boards[b][c]||(active!=-1&&b!=active))cell.classList.add("disabled");
+      cell.onclick=()=>{
+        boards[b][c]=player;
+        active=boards[c].includes("")?c:-1;
+        player=player=="X"?"O":"X";
+        status.textContent=`Player ${player}'s turn`;
+        draw();
+      };
+      bd.appendChild(cell);
+    }
+    game.appendChild(bd);
+  }
+}
+draw();
+</script>
+
+</body>
+</html>
+
